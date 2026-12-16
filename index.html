@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jardin Minuit</title>
+<meta name="description" content="Jardin Minuit. Liste d'attente : inscrivez-vous pour découvrir les premières pièces.">
+<meta property="og:title" content="Jardin Minuit">
+<meta property="og:description" content="Liste d'attente">
+<meta property="og:image" content="photo2.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap">
+<style id="css">
+:root {
+  /* Layout: the photo (or a sheer curtain when there is none) lies behind everything; the words and the
+     form sit over it, low and left by default. One theme, by choice: the three colours come from the saved design. */
+  --night: #151925;
+  --pearl: #f4f0ea;
+  --blush: #ecc8bf;
+  --mist: color-mix(in srgb, var(--pearl) 68%, var(--night));
+  --line: color-mix(in srgb, var(--pearl) 28%, transparent);
+  --shade-a: rgba(21, 25, 37, .3);
+  --shade-b: rgba(21, 25, 37, .7);
+  --display: "Instrument Serif", "Didot", "Bodoni 72", Georgia, serif;
+  --display-weight: 400;
+  --display-track: -.01em;
+  --body: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--night); color: var(--pearl);
+  font-family: var(--body); font-size: 1rem; line-height: 1.5; -webkit-font-smoothing: antialiased;
+}
+[hidden] { display: none !important; }
+
+.page { position: relative; min-height: 100%; display: grid; }
+.veil { position: absolute; inset: 0; margin: 0; overflow: hidden; background: var(--night); }
+.veil canvas, .veil img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.veil img { transition: opacity 1.4s ease; }
+.veil img.off { opacity: 0; }
+.shade { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--shade-a), var(--shade-b)); }
+
+.panel {
+  position: relative; display: grid; gap: 1.75rem; min-height: 100%;
+  grid-template-rows: auto minmax(6rem, 1fr) auto auto auto;
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+.page[data-place^="m"] .panel { grid-template-rows: auto minmax(2rem, 1fr) auto auto minmax(2rem, 1fr); }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.mark { visibility: hidden; font-weight: 500; font-size: .8rem; letter-spacing: .32em; text-transform: uppercase; }
+.lang { display: flex; gap: .25rem; }
+.lang button {
+  font: inherit; font-size: .8rem; letter-spacing: .08em; color: var(--pearl); opacity: .7;
+  background: none; border: 1px solid transparent; border-radius: 2px; padding: .35rem .55rem; cursor: pointer;
+}
+.lang button[aria-pressed="true"] { opacity: 1; border-color: var(--line); }
+
+.pitch, #form, .thanks { width: 100%; max-width: 30rem; }
+.pitch { display: grid; gap: .9rem; }
+.eyebrow { display: none; margin: 0; font-size: .78rem; letter-spacing: .22em; text-transform: uppercase; color: var(--blush); }
+h1 {
+  margin: 0; font-family: var(--display); font-weight: var(--display-weight); letter-spacing: 0;
+  font-style: var(--display-style, normal);
+  font-size: calc(var(--display-size, 2.4rem) * var(--display-scale, 1)); line-height: 1.15; text-wrap: balance;
+}
+h1 img { display: block; margin: 0 auto; height: auto; max-width: 100%; width: calc(min(100%, 19rem) * var(--display-scale, 1)); }
+h1 em { font-style: italic; color: var(--blush); }
+.lede:empty, h1 em:empty { display: none; }
+.lede { margin: 0; color: var(--mist); font-size: .95rem; max-width: 26rem; }
+.page[data-place$="c"] .pitch, .page[data-place$="c"] #form, .page[data-place$="c"] .thanks { justify-self: center; text-align: center; }
+.page[data-place$="c"] .lede { justify-self: center; }
+
+#form { display: grid; gap: 1.1rem; }
+.field { display: grid; gap: .3rem; }
+.field label { font-size: .78rem; letter-spacing: .08em; color: var(--mist); }
+.field input {
+  font: inherit; font-size: 1.05rem; color: var(--pearl); background: transparent; text-align: inherit;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: .55rem 0; width: 100%;
+}
+.field input::placeholder { color: color-mix(in srgb, var(--mist) 60%, transparent); }
+.field input:focus-visible { outline: none; border-bottom-color: var(--blush); box-shadow: 0 1px 0 0 var(--blush); }
+.go {
+  font: inherit; font-weight: 600; color: var(--night); background: var(--blush);
+  border: 0; border-radius: 2px; padding: .95rem 1.2rem; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; transition: background .2s;
+}
+.go span:first-child { font-weight: 500; font-size: .8rem; letter-spacing: .32em; text-transform: uppercase; }
+.go:hover { background: var(--pearl); }
+.go[disabled] { opacity: .6; cursor: default; }
+.go:focus-visible, .lang button:focus-visible, .foot a:focus-visible, .consent a:focus-visible { outline: 2px solid var(--pearl); outline-offset: 3px; }
+.note { margin: 0; font-size: .9rem; padding: .75rem .9rem; text-align: left; border: 1px solid var(--line); border-left: 2px solid var(--blush); border-radius: 2px; }
+.note:empty { display: none; }
+.consent { margin: 0; font-size: .8rem; color: var(--mist); }
+.consent a { color: inherit; }
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.thanks { display: grid; gap: .5rem; }
+.thanks h2 { margin: 0; font-family: var(--display); font-weight: var(--display-weight); font-size: 2.2rem; line-height: 1.05; text-wrap: balance; }
+.thanks p { margin: 0; color: var(--mist); }
+
+.foot {
+  align-self: end; display: flex; justify-content: space-between; gap: 1rem;
+  font-size: .78rem; letter-spacing: .08em; color: var(--mist); border-top: 1px solid var(--line); padding-top: 1rem;
+}
+.foot a { color: inherit; }
+
+/* The other layout: photo above the text on a phone, beside it on a wide screen. */
+.page[data-layout="side"] .veil { inset: 0 0 auto 0; height: 25rem; }
+.page[data-layout="side"] .veil::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 30%, var(--night) 96%); }
+.page[data-layout="side"] .panel { grid-template-rows: auto clamp(8rem, 34vw, 13rem) auto auto 1fr; }
+
+@media (min-width: 56rem) {
+  .panel { gap: 2rem; padding: 2.25rem clamp(2rem, 5vw, 4.5rem) 2rem; }
+  .page[data-layout="side"] { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .page[data-layout="side"] .veil { position: relative; inset: auto; height: auto; min-height: 100%; }
+  .page[data-layout="side"] .veil::after { background: linear-gradient(to right, transparent 55%, var(--night) 100%); }
+  .page[data-layout="side"] .window { display: none; }
+  .page[data-layout="side"] .panel { grid-template-rows: auto 1fr auto auto; }
+  .page[data-layout="side"] .pitch { align-self: end; }
+}
+
+/* Design panel: only the owner uses it. Its colours are fixed so it stays readable whatever the design. */
+.design-btn {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 5; font: 600 .85rem var(--body); color: #151925; background: #f4f0ea;
+  border: 0; border-radius: 999px; padding: .7rem 1.1rem; cursor: pointer; box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+}
+.sheet {
+  position: fixed; z-index: 6; right: 0; top: 0; bottom: 0; width: min(21rem, 100%); font-size: .9rem;
+  background: #10131c; color: #f4f0ea; border-left: 1px solid rgba(244, 240, 234, .18);
+  display: grid; grid-template-rows: auto 1fr auto;
+}
+.sheet header, .sheet footer { padding: .8rem 1rem; display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.sheet footer { border-top: 1px solid rgba(244, 240, 234, .18); }
+.sheet .body { overflow: auto; padding: 0 1rem 1rem; display: grid; gap: 1.3rem; align-content: start; }
+.sheet section { display: grid; gap: .5rem; }
+.sheet h3 { margin: 0; font: 600 .72rem var(--body); letter-spacing: .18em; text-transform: uppercase; color: #a3abc0; }
+.sheet label { font-size: .8rem; color: #c9cedb; }
+.sheet input[type=text], .sheet select {
+  font: inherit; color: #f4f0ea; background: #1b2030; border: 1px solid rgba(244, 240, 234, .2); border-radius: 4px; padding: .5rem .6rem; width: 100%;
+}
+.sheet input[type=range] { width: 100%; accent-color: #ecc8bf; }
+.sheet input[type=color] { width: 100%; height: 2.2rem; padding: 0; border: 1px solid rgba(244, 240, 234, .2); border-radius: 4px; background: none; }
+.sheet .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.sheet .row div, .sheet .pair { display: grid; gap: .25rem; }
+.sheet .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+.btn {
+  font: 600 .85rem var(--body); color: #f4f0ea; background: none; text-align: center;
+  border: 1px solid rgba(244, 240, 234, .3); border-radius: 4px; padding: .6rem .9rem; cursor: pointer;
+}
+.btn.main { background: #ecc8bf; color: #151925; border-color: #ecc8bf; }
+.btn[disabled] { opacity: .6; cursor: default; }
+.btn:focus-visible, .design-btn:focus-visible, .sheet input:focus-visible, .sheet select:focus-visible { outline: 2px solid #f4f0ea; outline-offset: 2px; }
+.sheet .status { margin: 0; flex-basis: 100%; font-size: .8rem; color: #c9cedb; }
+.sheet .status:empty { display: none; }
+@media (max-width: 40rem) {
+  .sheet { top: auto; left: 0; width: auto; max-height: 62%; border-left: 0; border-top: 1px solid rgba(244, 240, 234, .18); }
+}
+@media (prefers-reduced-motion: reduce) { .go { transition: none; } }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="application/json" id="design">{"brand":"Jardin Minuit","shade":25,"posx":50,"posy":50,"layout":"back","place":"mc","face":"aurore","size":100,"text":"#ffffff","accent":"#ffffff","ground":"#3a2630","words":{"fr":{},"en":{}}}</script>
+<script type="application/json" id="photo-data">""</script>
+<script id="app">
+// The page rebuilds itself from this script, the stylesheet and the saved design, so read both texts first.
+const cssText = document.getElementById("css").textContent;
+const appText = document.getElementById("app").textContent;
+const searchText = "";
+
+// Settings for going live. The design itself is saved from the Design panel.
+const CONFIG = {
+  endpoint: "",          // address of the signup form at the email service. Empty: preview only, nothing is saved.
+  emailField: "EMAIL",   // field names the email service expects
+  cityField: "VILLE",
+  instagram: "",         // handle without @
+  privacyUrl: "",        // link to the privacy policy
+  logo: "logo.png",      // the name as lettering lifted from the owner's own picture; empty: the name is typed in the chosen font
+  slides: ["photo1.jpg", "photo2.jpg"],   // photos that alternate behind the text every 3 seconds
+  designMode: false      // false on the live page: visitors get no Design button
+};
+
+const DEFAULTS = {
+  brand: "Jardin Minuit", shade: 34, posx: 50, posy: 50, layout: "back", place: "mc", face: "aurore", size: 100,
+  text: "#ffffff", accent: "#ffffff", ground: "#3a2630", words: { fr: {}, en: {} }
+};
+const FACES = {
+  haviland: { label: "Signature: Mr De Haviland (clean)", font: '"Mr De Haviland", cursive', weight: "400", style: "normal", size: "clamp(3rem, 13.5vw, 4.8rem)" },
+  windsong: { label: "Signature: WindSong (wide)", font: '"WindSong", cursive', weight: "400", style: "normal", size: "clamp(3rem, 13.5vw, 4.8rem)" },
+  muellerhoff: { label: "Signature: Herr Von Muellerhoff", font: '"Herr Von Muellerhoff", cursive', weight: "400", style: "normal", size: "clamp(3rem, 13.5vw, 4.8rem)" },
+  doulaise: { label: "Signature: Monsieur La Doulaise", font: '"Monsieur La Doulaise", cursive', weight: "400", style: "normal", size: "clamp(3rem, 13.5vw, 4.8rem)" },
+  pinyon: { label: "Script: Pinyon (formal)", font: '"Pinyon Script", cursive', weight: "400", style: "normal", size: "clamp(3rem, 13vw, 4.6rem)" },
+  allura: { label: "Script: Allura (soft)", font: '"Allura", cursive', weight: "400", style: "normal", size: "clamp(3rem, 13vw, 4.6rem)" },
+  parisienne: { label: "Script: Parisienne", font: '"Parisienne", cursive', weight: "400", style: "normal", size: "clamp(3rem, 13vw, 4.6rem)" },
+  italianno: { label: "Script: Italianno (thin)", font: '"Italianno", cursive', weight: "400", style: "normal", size: "clamp(3.4rem, 15vw, 5.2rem)" },
+  greatvibes: { label: "Script: Great Vibes", font: '"Great Vibes", cursive', weight: "400", style: "normal", size: "clamp(3rem, 13vw, 4.6rem)" },
+  sacramento: { label: "Script: Sacramento (monoline)", font: '"Sacramento", cursive', weight: "400", style: "normal", size: "clamp(3rem, 13vw, 4.6rem)" },
+  delafield: { label: "Handwriting: Mrs Saint Delafield", font: '"Mrs Saint Delafield", cursive', weight: "400", style: "normal", size: "clamp(3.4rem, 15vw, 5.2rem)" },
+  aurore: { label: "Handwriting: La Belle Aurore (like the example)", font: '"La Belle Aurore", cursive', weight: "400", style: "normal", size: "clamp(2.7rem, 11.5vw, 4rem)" },
+  nothing: { label: "Handwriting: Nothing You Could Do", font: '"Nothing You Could Do", cursive', weight: "400", style: "normal", size: "clamp(2.3rem, 10vw, 3.5rem)" },
+  apple: { label: "Handwriting: Homemade Apple", font: '"Homemade Apple", cursive', weight: "400", style: "normal", size: "clamp(1.9rem, 8vw, 2.8rem)" },
+  cormorant: { label: "Italic serif: Cormorant (light)", font: '"Cormorant Garamond", Georgia, serif', weight: "300", style: "italic", size: "clamp(2.2rem, 9.5vw, 3.4rem)" },
+  playfair: { label: "Italic serif: Playfair", font: '"Playfair Display", Georgia, serif', weight: "400", style: "italic", size: "clamp(2.2rem, 9.5vw, 3.4rem)" },
+  editorial: { label: "Italic serif: Instrument", font: '"Instrument Serif", Georgia, serif', weight: "400", style: "italic", size: "clamp(2.2rem, 9.5vw, 3.4rem)" },
+  couture: { label: "Italic serif: Bodoni", font: '"Bodoni Moda", Georgia, serif', weight: "400", style: "italic", size: "clamp(2.2rem, 9.5vw, 3.4rem)" },
+  cormorantup: { label: "Upright serif: Cormorant (light)", font: '"Cormorant Garamond", Georgia, serif', weight: "300", style: "normal", size: "clamp(2.2rem, 9.5vw, 3.4rem)" },
+  modern: { label: "Sans: light and clean", font: '"Hanken Grotesk", Arial, sans-serif', weight: "300", style: "normal", size: "clamp(1.9rem, 8vw, 2.8rem)" },
+  jost: { label: "Sans: Jost (geometric, thin)", font: '"Jost", Arial, sans-serif', weight: "200", style: "normal", size: "clamp(1.9rem, 8vw, 2.8rem)" }
+};
+const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600&display=swap">';
+
+const T = {
+  fr: {
+    eyebrow: "Liste d'attente", h1a: "Jardin Minuit", h1b: "",
+    lede: "",
+    email: "Adresse e-mail", emailPh: "nom@exemple.fr", ville: "Ville", go: "Je m'inscris",
+    consent: "En vous inscrivant, vous acceptez de recevoir nos e-mails. Désinscription à tout moment.",
+    privacy: "Politique de confidentialité",
+    thanksH: "Merci. Vous êtes sur la liste.", thanksP: "Nous vous écrirons dès l'ouverture.",
+    invalid: "Saisissez une adresse e-mail valide, par exemple nom@exemple.fr.",
+    preview: "Aperçu : le formulaire n'est pas encore relié, cette inscription n'a pas été enregistrée.",
+    error: "L'inscription n'a pas abouti. Réessayez dans un instant."
+  },
+  en: {
+    eyebrow: "Waitlist", h1a: "Jardin Minuit", h1b: "",
+    lede: "",
+    email: "Email address", emailPh: "name@example.com", ville: "City", go: "Join the waitlist",
+    consent: "By signing up you agree to receive our emails. Unsubscribe at any time.",
+    privacy: "Privacy policy",
+    thanksH: "Thank you. You are on the list.", thanksP: "We will write to you when we open.",
+    invalid: "Enter a valid email address, for example name@example.com.",
+    preview: "Preview: the form is not connected yet, so this signup was not saved.",
+    error: "The signup did not go through. Please try again in a moment."
+  }
+};
+
+const MARKUP = `
+<div class="page" id="page">
+  <figure class="veil" aria-hidden="true">
+    <canvas id="voile"></canvas>
+    <img id="photo" alt="" hidden>
+    <img id="photo2" alt="" hidden>
+    <div class="shade"></div>
+  </figure>
+
+  <main class="panel">
+    <header class="top">
+      <span class="mark" id="mark"></span>
+      <div class="lang" role="group" aria-label="Langue / Language">
+        <button type="button" id="lang-fr" aria-pressed="true">FR</button>
+        <button type="button" id="lang-en" aria-pressed="false">EN</button>
+      </div>
+    </header>
+
+    <div class="window" aria-hidden="true"></div>
+
+    <div class="pitch">
+      <p class="eyebrow" data-t="eyebrow"></p>
+      <h1><span data-t="h1a"></span> <em data-t="h1b"></em></h1>
+      <p class="lede" data-t="lede"></p>
+    </div>
+
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="email" data-t="email"></label>
+        <input id="email" type="email" autocomplete="email" inputmode="email" required>
+      </div>
+      <div class="field" hidden>
+        <label for="ville" data-t="ville"></label>
+        <input id="ville" type="text" autocomplete="address-level2" placeholder="Paris">
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="site">Site</label>
+        <input id="site" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+      <button class="go" id="go" type="submit"><span data-t="go"></span><span aria-hidden="true">→</span></button>
+      <p class="note" id="note" role="status" aria-live="polite"></p>
+      <p class="consent"><span data-t="consent"></span> <a id="privacy" data-t="privacy" hidden></a></p>
+    </form>
+
+    <div class="thanks" id="thanks" hidden>
+      <h2 data-t="thanksH"></h2>
+      <p data-t="thanksP"></p>
+    </div>
+
+    <footer class="foot">
+      <span>Kyiv · Paris</span>
+      <a id="insta" target="_blank" rel="noopener" hidden>Instagram</a>
+    </footer>
+  </main>
+</div>
+
+<button type="button" class="design-btn" id="design-open" hidden>Design</button>
+<aside class="sheet" id="sheet" aria-label="Design" hidden>
+  <header><strong>Design</strong><button type="button" class="btn" id="design-close">Close</button></header>
+  <div class="body">
+    <section>
+      <h3>Photo</h3>
+      <div class="two">
+        <label class="btn main" for="pick">Choose a photo</label>
+        <button type="button" class="btn" id="photo-remove">Remove photo</button>
+      </div>
+      <input id="pick" type="file" accept="image/*" hidden>
+      <div class="pair"><label for="d-shade">Darken, so the words stay readable</label><input id="d-shade" data-k="shade" type="range" min="0" max="85"></div>
+      <div class="pair"><label for="d-posx">Move the photo left or right</label><input id="d-posx" data-k="posx" type="range" min="0" max="100"></div>
+      <div class="pair"><label for="d-posy">Move the photo up or down</label><input id="d-posy" data-k="posy" type="range" min="0" max="100"></div>
+    </section>
+    <section>
+      <h3>Layout</h3>
+      <div class="pair"><label for="d-layout">Where the photo goes</label>
+        <select id="d-layout" data-k="layout"><option value="back">Behind the text</option><option value="side">Above or beside the text</option></select></div>
+      <div class="pair"><label for="d-place">Where the text sits</label>
+        <select id="d-place" data-k="place"><option value="bl">Low, left</option><option value="bc">Low, centred</option><option value="ml">Middle, left</option><option value="mc">Middle, centred</option></select></div>
+    </section>
+    <section>
+      <h3>Words</h3>
+      <div class="pair"><label for="d-brand">Brand name</label><input id="d-brand" data-k="brand" type="text"></div>
+      <div class="pair"><label for="d-h1a">Headline</label><input id="d-h1a" data-w="h1a" type="text"></div>
+      <div class="pair"><label for="d-h1b">Headline, the highlighted end</label><input id="d-h1b" data-w="h1b" type="text"></div>
+      <div class="pair"><label for="d-lede">Line under the headline</label><input id="d-lede" data-w="lede" type="text"></div>
+      <p class="status">These are the words for the language shown (FR or EN). Switch language on the page to edit the other.</p>
+    </section>
+    <section>
+      <h3>Style</h3>
+      <div class="pair"><label for="d-face">Font of the name (not used while your own lettering is shown)</label>
+        <select id="d-face" data-k="face"></select></div>
+      <div class="pair"><label for="d-size">Size of the name</label><input id="d-size" data-k="size" type="range" min="50" max="170"></div>
+      <div class="row">
+        <div><label for="d-text">Text</label><input id="d-text" data-k="text" type="color"></div>
+        <div><label for="d-accent">Accent</label><input id="d-accent" data-k="accent" type="color"></div>
+        <div><label for="d-ground">Background</label><input id="d-ground" data-k="ground" type="color"></div>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <button type="button" class="btn main" id="save">Save design</button>
+    <button type="button" class="btn" id="reset">Start over</button>
+    <p class="status" id="save-note" role="status" aria-live="polite"></p>
+  </footer>
+</aside>
+`;
+
+const root = document.getElementById("root");
+root.innerHTML = MARKUP;
+if (CONFIG.logo) { const pic = document.createElement("img"); pic.src = CONFIG.logo; pic.alt = DEFAULTS.brand; root.querySelector("h1").replaceChildren(pic); }
+Object.keys(FACES).forEach(key => { const o = document.createElement("option"); o.value = key; o.textContent = FACES[key].label; document.getElementById("d-face").appendChild(o); });
+const $ = id => document.getElementById(id);
+const page = $("page"), form = $("form"), email = $("email"), ville = $("ville"), note = $("note"), go = $("go");
+const canvas = $("voile"), ctx = canvas.getContext("2d"), photo = $("photo");
+
+function parse(id, fallback) { try { return JSON.parse($(id).textContent); } catch (e) { return fallback; } }
+function fresh(saved) {
+  const s = saved && typeof saved === "object" ? saved : {};
+  const w = s.words && typeof s.words === "object" ? s.words : {};
+  return Object.assign({}, DEFAULTS, s, { words: { fr: Object.assign({}, w.fr), en: Object.assign({}, w.en) } });
+}
+let state = fresh(parse("design", {}));
+let photoData = parse("photo-data", "");
+if (typeof photoData !== "string") photoData = "";
+let lang = "fr", noteKey = "";
+
+function word(key) { const own = state.words[lang] || {}; return own[key] ? own[key] : T[lang][key]; }
+function showNote(key) { noteKey = key; note.textContent = key ? T[lang][key] : ""; }
+function rgb(hex) { const m = /^#([0-9a-f]{6})$/i.exec(hex || ""); const n = parseInt(m ? m[1] : "151925", 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(","); }
+
+function apply() {
+  const css = document.documentElement.style, shade = Math.max(0, Math.min(85, Number(state.shade) || 0)) / 100, face = FACES[state.face] || FACES[{ script: "pinyon" }[state.face]] || FACES.modern;
+  css.setProperty("--night", state.ground); css.setProperty("--pearl", state.text); css.setProperty("--blush", state.accent);
+  css.setProperty("--shade-a", "rgba(" + rgb(state.ground) + "," + (shade * .75).toFixed(2) + ")");
+  css.setProperty("--shade-b", "rgba(" + rgb(state.ground) + "," + Math.min(1, shade + .3).toFixed(2) + ")");
+  css.setProperty("--display", face.font); css.setProperty("--display-weight", face.weight); css.setProperty("--display-style", face.style); css.setProperty("--display-size", face.size);
+  css.setProperty("--display-scale", String((Number(state.size) || 100) / 100));
+  page.dataset.layout = state.layout === "side" ? "side" : "back";
+  page.dataset.place = /^(bl|bc|ml|mc)$/.test(state.place) ? state.place : "bl";
+  photo.style.objectPosition = Number(state.posx) + "% " + Number(state.posy) + "%";
+  const slides = CONFIG.slides || [], second = $("photo2");
+  const first = photoData || slides[0] || "", next = photoData ? "" : (slides[1] || "");
+  second.style.objectPosition = photo.style.objectPosition;
+  if (first) {
+    if (photo.getAttribute("src") !== first) photo.src = first;
+    photo.hidden = false; canvas.hidden = true;
+  } else {
+    photo.hidden = true; photo.removeAttribute("src"); canvas.hidden = false; fit();
+  }
+  if (next) { if (second.getAttribute("src") !== next) second.src = next; second.hidden = false; }
+  else { second.hidden = true; second.classList.remove("off"); }
+  document.documentElement.lang = lang;
+  root.querySelectorAll("[data-t]").forEach(el => { el.textContent = word(el.dataset.t); });
+  $("mark").textContent = state.brand;
+  email.placeholder = T[lang].emailPh;
+  $("lang-fr").setAttribute("aria-pressed", String(lang === "fr"));
+  $("lang-en").setAttribute("aria-pressed", String(lang === "en"));
+  showNote(noteKey);
+}
+
+function setLang(next) { lang = T[next] ? next : "fr"; apply(); syncPanel(); }
+$("lang-fr").addEventListener("click", () => { setLang("fr"); try { location.hash = "fr"; } catch (e) {} });
+$("lang-en").addEventListener("click", () => { setLang("en"); try { location.hash = "en"; } catch (e) {} });
+window.addEventListener("hashchange", () => { if (location.hash === "#en" || location.hash === "#fr") setLang(location.hash.slice(1)); });
+
+email.name = CONFIG.emailField;
+ville.name = CONFIG.cityField;
+if (CONFIG.instagram) { $("insta").href = "https://www.instagram.com/" + CONFIG.instagram + "/"; $("insta").hidden = false; }
+if (CONFIG.privacyUrl) { $("privacy").href = CONFIG.privacyUrl; $("privacy").hidden = false; }
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) { showNote("invalid"); email.focus(); return; }
+  if ($("site").value) return;                       // filled only by bots
+  if (!CONFIG.endpoint) { showNote("preview"); return; }
+  go.disabled = true;
+  try {
+    const sent = await fetch(CONFIG.endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+    if (!sent.ok) throw new Error(String(sent.status));
+    form.hidden = true;
+    $("thanks").hidden = false;
+  } catch (err) {
+    showNote("error");
+  } finally {
+    go.disabled = false;
+  }
+});
+
+// The curtain, shown while there is no photo: sheer fabric in folds, lit from the upper right at dusk.
+const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function draw(t) {
+  const w = canvas.width, h = canvas.height;
+  if (!w || !h || canvas.hidden) return;
+  const ground = ctx.createLinearGradient(0, 0, w * .6, h);
+  ground.addColorStop(0, "#414769"); ground.addColorStop(.55, "#262d44"); ground.addColorStop(1, "#151925");
+  ctx.fillStyle = ground; ctx.fillRect(0, 0, w, h);
+  const reach = Math.max(w, h) * .85;
+  const light = ctx.createRadialGradient(w * .74, h * .16, 0, w * .74, h * .16, reach);
+  light.addColorStop(0, "rgba(236,200,191,.62)"); light.addColorStop(.4, "rgba(236,200,191,.16)"); light.addColorStop(1, "rgba(236,200,191,0)");
+  ctx.fillStyle = light; ctx.fillRect(0, 0, w, h);
+  const step = Math.max(2, Math.round(w / 420));
+  for (let x = 0; x < w; x += step) {
+    const u = x / w * (w / h + .6);
+    const fold = Math.sin(u * 9 + t * .22 + Math.sin(u * 3.1 + t * .11) * 1.5) * .5
+               + Math.sin(u * 23 - t * .16) * .3 + Math.sin(u * 47 + t * .06) * .2;
+    ctx.fillStyle = fold > 0 ? "rgba(244,240,234," + (fold * .17).toFixed(3) + ")" : "rgba(13,16,26," + (-fold * .34).toFixed(3) + ")";
+    ctx.fillRect(x, 0, step, h);
+  }
+}
+function fit() {
+  const box = canvas.parentElement.getBoundingClientRect(), ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(box.width * ratio), h = Math.round(Math.min(box.height, 1400) * ratio);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  draw(still ? 4 : performance.now() / 1000);
+}
+window.addEventListener("resize", () => { if (!canvas.hidden) fit(); });
+// Two photos: the second one fades out and back in over the first, every 3 seconds.
+if (!still) setInterval(() => { const second = $("photo2"); if (!second.hidden) second.classList.toggle("off"); }, 3000);
+if (!still) { const tick = ms => { draw(ms / 1000); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+
+// ---- Design panel ----
+const sheet = $("sheet"), saveNote = $("save-note"), saveBtn = $("save");
+function say(text) { saveNote.textContent = text; }
+function touch() { say("Not saved yet."); }
+function syncPanel() {
+  root.querySelectorAll("[data-k]").forEach(el => { el.value = state[el.dataset.k]; });
+  root.querySelectorAll("[data-w]").forEach(el => { el.value = word(el.dataset.w); });
+}
+root.querySelectorAll("[data-k]").forEach(el => el.addEventListener("input", () => {
+  state[el.dataset.k] = el.type === "range" ? Number(el.value) : el.value; touch(); apply();
+}));
+root.querySelectorAll("[data-w]").forEach(el => el.addEventListener("input", () => {
+  const own = state.words[lang], key = el.dataset.w, value = el.value.trim();
+  if (value && value !== T[lang][key]) own[key] = value; else delete own[key];
+  touch(); apply();
+}));
+
+$("pick").addEventListener("change", async event => {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+    const small = document.createElement("canvas");
+    small.width = Math.round(img.naturalWidth * k); small.height = Math.round(img.naturalHeight * k);
+    small.getContext("2d").drawImage(img, 0, 0, small.width, small.height);
+    photoData = small.toDataURL("image/jpeg", .82);
+    touch(); apply();
+  } catch (err) {
+    say("This photo could not be read. Try a JPEG or PNG file.");
+  } finally {
+    URL.revokeObjectURL(url); event.target.value = "";
+  }
+});
+$("photo-remove").addEventListener("click", () => { photoData = ""; touch(); apply(); });
+$("reset").addEventListener("click", () => { state = fresh({}); photoData = ""; syncPanel(); apply(); touch(); });
+$("design-open").addEventListener("click", () => { syncPanel(); sheet.hidden = false; $("design-open").hidden = true; });
+$("design-close").addEventListener("click", () => { sheet.hidden = true; $("design-open").hidden = false; });
+if (CONFIG.designMode) $("design-open").hidden = false;
+
+function attr(text) { return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function json(value) { return JSON.stringify(value).replace(/</g, "\\u003c"); }
+function buildDocument() {
+  const close = "</" + "script>";
+  return '<!DOCTYPE html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    + "<title>" + attr(document.title) + "</title>\n" + '<meta name="claude:search" content="' + attr(searchText) + '">\n' + FONTS + "\n"
+    + '<style id="css">' + cssText + "</style>\n</head>\n<body>\n" + '<div id="root"></div>\n'
+    + '<script type="application/json" id="design">' + json(state) + close + "\n"
+    + '<script type="application/json" id="photo-data">' + json(photoData) + close + "\n"
+    + '<script id="app">' + appText + close + "\n</body>\n</html>\n";
+}
+
+// Saving publishes this page again with the design inside it. That works only where the page is open in Claude.
+let store = null;
+function connect() {
+  if (store || !window.claude || typeof window.claude.use !== "function") return;
+  window.claude.use("artifact").then(found => { store = found; }).catch(() => {});
+}
+connect();
+window.addEventListener("load", connect);
+saveBtn.addEventListener("click", async () => {
+  connect();
+  if (!store) { say("Saving is not available in this view. Open the page from its Claude link to save."); return; }
+  saveBtn.disabled = true; say("Saving…");
+  try { await store.publish(buildDocument()); say("Saved."); }
+  catch (err) { say("Not saved: " + (err && err.message ? err.message : "try again in a moment") + "."); }
+  finally { saveBtn.disabled = false; }
+});
+
+setLang(location.hash === "#en" ? "en" : "fr");
+</script>
+</body>
+</html>
